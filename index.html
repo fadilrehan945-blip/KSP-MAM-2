@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>KSP MULYA ARTA MANDIRI — Versi Editable</title>
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+<style>
+    :root{
+      --bg:#0b1020; --bg2:#0a0f1a; --glass:rgba(255,255,255,.06); --glass2:rgba(255,255,255,.10);
+      --bd:rgba(255,255,255,.12); --txt:#e5e7eb; --muted:#9ca3af;
+      --g1: linear-gradient(135deg,#06b6d4,#3b82f6);
+      --g2: linear-gradient(135deg,#a78bfa,#22d3ee);
+      --g3: linear-gradient(135deg,#34d399,#10b981);
+      --g4: linear-gradient(135deg,#f59e0b,#ef4444);
+    }
+    body{background:
+      radial-gradient(900px 400px at -10% -10%, #0ea5e9 0, transparent 60%),
+      radial-gradient(800px 400px at 110% 0%, #9333ea 0, transparent 55%),
+      var(--bg);
+      color:var(--txt)}
+    .glass{background:var(--glass); border:1px solid var(--bd); backdrop-filter:blur(10px); border-radius:18px}
+    .soft{background:rgba(255,255,255,.08); border:1px solid var(--bd); color:var(--txt)}
+    .section-card{overflow:hidden}
+    .section-card .header{padding:14px 16px; font-weight:700; color:#07111f}
+    .section-card .body{padding:16px}
+    .header-g1{background:var(--g1)}
+    .header-g2{background:var(--g2)}
+    .header-g3{background:var(--g3)}
+    .header-g4{background:var(--g4)}
+    .tab-colored{border-radius:16px; padding:6px}
+    .tab-colored .nav-link{color:#fff}
+    .tab-colored .nav-link.active{background:linear-gradient(90deg, rgba(255,255,255,.18), rgba(255,255,255,.08));}
+    .form-control,.form-select{background:rgba(255,255,255,.07); color:#fff; border:1px solid rgba(255,255,255,.18)}
+    .form-control::placeholder{color:#9ca3af}
+    .table{--bs-table-bg: transparent; --bs-table-color: #e5e7eb}
+    .table thead th{background:rgba(255,255,255,.08)}
+    .col-colored{border-radius:16px; padding:16px; border:1px dashed rgba(255,255,255,.14)}
+    .btn-soft{background:rgba(255,255,255,.10); color:#fff; border:1px solid rgba(255,255,255,.2)}
+    .btn-soft:hover{background:rgba(255,255,255,.16)}
+    .brand{font-weight:800}
+    .pill{display:inline-flex; align-items:center; gap:.5rem; padding:.35rem .7rem; border-radius:999px; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18)}
+  </style>
+</head>
+<body>
+<div class="container py-4">
+<div class="d-flex align-items-center justify-content-between mb-3">
+<div>
+<div class="pill mb-2"><i class="bi bi-building"></i><span>Koperasi Simpan Pinjam</span></div>
+<h1 class="brand h3 m-0">KSP MULYA ARTA MANDIRI <span class="fw-normal">— versi editable</span></h1>
+<small class="text-secondary">UI lebih baru • semua data tetap lokal (localStorage) • rekap &amp; riwayat bisa diedit</small>
+</div>
+<div class="d-flex gap-2">
+<button class="btn btn-soft" id="btnBackup"><i class="bi bi-cloud-arrow-down me-1"></i>Backup</button>
+<label class="btn btn-soft mb-0" for="restoreFile"><i class="bi bi-cloud-arrow-up me-1"></i>Restore</label>
+<input accept="application/json" hidden="" id="restoreFile" type="file"/>
+<button class="btn btn-outline-danger" id="btnReset"><i class="bi bi-trash3 me-1"></i>Reset Data</button>
+</div>
+</div>
+<!-- Summary cards -->
+<div class="row g-3 mb-4">
+<div class="col-md-3">
+<div class="section-card glass">
+<div class="header header-g1">Ringkasan Bulan Ini</div>
+<div class="body">
+<div class="d-flex justify-content-between"><span>Total Anggota</span><strong id="sumAnggota">0</strong></div>
+<div class="d-flex justify-content-between"><span>Total Pinjaman Bulan</span><strong id="sumPinjaman">Rp0</strong></div>
+<div class="d-flex justify-content-between"><span>Total Storting</span><strong id="sumStorting">Rp0</strong></div>
+</div>
+</div>
+</div>
+<div class="col-md-3">
+<div class="section-card glass">
+<div class="header header-g2">Target Mingguan</div>
+<div class="body">
+<div class="d-flex justify-content-between"><span>Semua Resort</span><strong id="sumTargetMingguan">Rp0</strong></div>
+<div class="mt-2 small text-secondary">Σ angsuran/minggu pinjaman aktif</div>
+</div>
+</div>
+</div>
+<div class="col-md-3">
+<div class="section-card glass">
+<div class="header header-g3">Saldo Piutang</div>
+<div class="body">
+<div class="d-flex justify-content-between"><span>Aktif</span><strong id="sumPiutang">Rp0</strong></div>
+</div>
+</div>
+</div>
+<div class="col-md-3">
+<div class="section-card glass">
+<div class="header header-g4">Simpanan Wajib (2%)</div>
+<div class="body">
+<div class="d-flex justify-content-between"><span>Akumulasi</span><strong id="sumWajib">Rp0</strong></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Tabs -->
+<ul class="nav nav-pills mb-3 glass tab-colored" id="pills-tab" role="tablist">
+<li class="nav-item" role="presentation"><button class="nav-link active" data-bs-target="#tabPemberian" data-bs-toggle="pill" type="button">1. Pemberian Pinjaman</button></li>
+<li class="nav-item" role="presentation"><button class="nav-link" data-bs-target="#tabResort" data-bs-toggle="pill" type="button">2. Data Resort</button></li>
+<li class="nav-item" role="presentation"><button class="nav-link" data-bs-target="#tabAngsuran" data-bs-toggle="pill" type="button">3. Angsuran &amp; Rekap (Editable)</button></li>
+<li class="nav-item" role="presentation"><button class="nav-link" data-bs-target="#tabWajib" data-bs-toggle="pill" type="button">4. Simpanan Wajib</button></li>
+<li class="nav-item" role="presentation"><button class="nav-link" data-bs-target="#tabTotal" data-bs-toggle="pill" type="button">5. Total &amp; Ekspor</button></li>
+<li class="nav-item" role="presentation"><button class="nav-link" data-bs-target="#tabEnam" data-bs-toggle="pill" type="button">6. Rekap Kegiatan Harian</button></li><li class="nav-item" role="presentation"><button class="nav-link" data-bs-target="#tabLunas" data-bs-toggle="pill" type="button">7. Pinjaman Lunas</button></li></ul>
+<div class="tab-content" id="pills-tabContent">
+<!-- TAB 1: PEMBERIAN PINJAMAN -->
+<div class="tab-pane fade show active" id="tabPemberian" role="tabpanel">
+<div class="row g-3">
+<div class="col-lg-4 col-colored">
+<h5 class="mb-3"><i class="bi bi-person-plus me-1"></i> A. Pinjaman Baru</h5>
+<div class="row g-2">
+<div class="col-6">
+<label class="form-label">Resort (1-5)</label>
+<select class="form-select" id="pbResort">
+<option value="1">1 (Senin)</option>
+<option value="2">2 (Selasa)</option>
+<option value="3">3 (Rabu)</option>
+<option value="4">4 (Kamis)</option>
+<option value="5">5 (Jumat)</option>
+</select>
+</div>
+<div class="col-6">
+<label class="form-label">Nomor Langganan</label>
+<div class="input-group">
+<input class="form-control" disabled="" id="pbLangganan" placeholder="Otomatis"/>
+<button class="btn btn-soft" id="btnGenNo">Gen</button>
+</div>
+<div class="form-text text-secondary">Format: RRR-XXXX</div>
+</div>
+<div class="col-12"><label class="form-label">Nama</label><input class="form-control" id="pbNama" placeholder="Nama anggota"/></div>
+<div class="col-12"><label class="form-label">Alamat</label><input class="form-control" id="pbAlamat" placeholder="Alamat lengkap"/></div>
+<div class="col-6"><label class="form-label">Tanggal Pinjaman</label><input class="form-control" id="pbTanggal" type="date"/></div>
+<div class="col-6"><label class="form-label">Pinjaman Ke</label><input class="form-control" id="pbKe" min="1" type="number" value="1"/></div>
+<div class="col-6"><label class="form-label">Besar Pinjaman (Rp)</label><input class="form-control" id="pbPokok" min="0" placeholder="contoh: 1000000" type="number"/></div>
+<div class="col-6">
+<label class="form-label">Tenor (10/12)</label>
+<select class="form-select" id="pbTenor"><option value="10">10</option><option selected="" value="12">12</option></select>
+</div>
+<div class="col-12"><button class="btn btn-success w-100" id="btnSimpanPinjaman"><i class="bi bi-check2-circle me-1"></i>Simpan Pinjaman Baru</button></div>
+</div>
+</div>
+<div class="col-lg-4 col-colored">
+<h5 class="mb-3"><i class="bi bi-arrow-repeat me-1"></i> B. Pinjam Lagi (Setelah Lunas)</h5>
+<div class="row g-2">
+<div class="col-12"><label class="form-label">Nomor Langganan</label><input class="form-control" id="plLangganan" placeholder="Masukkan nomor langganan"/></div>
+<div class="col-12"><label class="form-label">Besar Pinjaman Baru (Rp)</label><input class="form-control" id="plPokok" type="number"/></div>
+<div class="col-6"><label class="form-label">Tenor</label><select class="form-select" id="plTenor"><option value="10">10</option><option selected="" value="12">12</option></select></div>
+<div class="col-6"><label class="form-label">Tanggal</label><input class="form-control" id="plTanggal" type="date"/></div>
+<div class="col-12"><button class="btn btn-primary w-100" id="btnPinjamLagi"><i class="bi bi-plus-circle me-1"></i>Buat Pinjaman Baru</button></div>
+<div class="col-12 small text-secondary">Nomor langganan tetap, “Pinjaman Ke” otomatis bertambah.</div>
+</div>
+</div>
+<div class="col-lg-4 col-colored">
+<h5 class="mb-3"><i class="bi bi-calculator me-1"></i> Hitung Otomatis</h5>
+<div class="row g-2">
+<div class="col-6"><label class="form-label">Wajib (2%)</label><input class="form-control" disabled="" id="hWajib"/></div>
+<div class="col-6"><label class="form-label">Admin (3%)</label><input class="form-control" disabled="" id="hAdmin"/></div>
+<div class="col-6"><label class="form-label">Terima Bersih</label><input class="form-control" disabled="" id="hBersih"/></div>
+<div class="col-6"><label class="form-label">Total Kembali (20%)</label><input class="form-control" disabled="" id="hKembali"/></div>
+<div class="col-12"><label class="form-label">Angsuran / Minggu</label><input class="form-control" disabled="" id="hAngsuran"/></div>
+<div class="col-12 small text-secondary">Total Kembali = Pokok × 1,20; Angsuran = Total Kembali / Tenor.</div>
+</div>
+</div>
+</div>
+</div>
+<!-- TAB 2: DATA RESORT (EDITABLE NAMA, ALAMAT, PINJAMAN) -->
+<div class="tab-pane fade" id="tabResort" role="tabpanel">
+<div class="row g-3">
+<div class="col-md-3 col-colored">
+<h5 class="mb-3"><i class="bi bi-list-ul me-1"></i> Filter</h5>
+<label class="form-label">Pilih Resort</label>
+<select class="form-select mb-2" id="filterResort">
+<option value="all">Semua</option>
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+</select>
+<button class="btn btn-soft w-100" id="btnRefreshResort"><i class="bi bi-arrow-clockwise me-1"></i>Muat Tabel</button>
+<div class="mt-3">
+<div class="d-flex justify-content-between"><span>Target/Minggu</span><strong id="resTarget">Rp0</strong></div>
+</div>
+<div class="d-flex justify-content-between"><span>Anggota Aktif</span><strong id="resAnggotaAktif">0</strong></div>
+<div class="d-flex justify-content-between"><span>Anggota Lunas</span><strong id="resAnggotaLunas">0</strong></div>
+<div class="d-flex justify-content-between"><span>Total Anggota</span><strong id="resTotalAnggota">0</strong></div>
+</div>
+<div class="col-md-9 col-colored">
+<div class="d-flex justify-content-between align-items-center mb-2">
+<h5 class="m-0">Tabel Anggota per Resort</h5>
+<div class="small text-secondary">Klik edit untuk ubah Nama, Alamat, Pinjaman</div>
+</div>
+<div class="table-responsive">
+<table class="table table-hover align-middle" id="tblResort">
+<thead>
+<tr>
+<th>#</th>
+<th>No. Langganan</th>
+<th>Nama</th>
+<th>Alamat</th>
+<th>Pinjaman (Rp)</th>
+<th>Pinj. Ke</th>
+<th>Tenor</th>
+<th>Sisa Piutang</th>
+<th>Status</th>
+<th>Aksi</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<!-- TAB 3: ANGSURAN & REKAP (EDITABLE) -->
+<div class="tab-pane fade" id="tabAngsuran" role="tabpanel">
+<div class="row g-3">
+<div class="col-lg-4 col-colored">
+<h5 class="mb-3"><i class="bi bi-search me-1"></i> Cari Anggota</h5>
+<div class="mb-2"><label class="form-label">No. Langganan</label><input class="form-control" id="agCari" placeholder="misal: 001-0001"/></div>
+<button class="btn btn-soft w-100" id="btnCariAnggota"><i class="bi bi-search"></i> Cari</button>
+<hr/>
+<div class="small" id="agDetail"></div>
+</div>
+<div class="col-lg-4 col-colored">
+<h5 class="mb-3"><i class="bi bi-cash-coin me-1"></i> Input Angsuran</h5>
+<div class="row g-2">
+<div class="col-6"><label class="form-label">Tanggal</label><input class="form-control" id="agTanggal" type="date"/></div>
+<div class="col-6"><label class="form-label">Resort</label><input class="form-control" disabled="" id="agResort"/></div>
+<div class="col-6"><label class="form-label">Saldo Lalu</label><input class="form-control" disabled="" id="agSaldoLalu"/></div>
+<div class="col-6"><label class="form-label">Bayar (Rp)</label><input class="form-control" id="agBayar" min="0" type="number"/></div>
+<div class="col-12"><label class="form-label">Saldo Setelah</label><input class="form-control" disabled="" id="agSaldoSetelah"/></div>
+<div class="col-12"><button class="btn btn-success w-100" disabled="" id="btnSimpanAngsuran"><i class="bi bi-check2-circle me-1"></i>Simpan Angsuran</button></div>
+<div class="col-12 small text-secondary">Pelunasan tetap masuk storting &amp; indeks%.</div>
+</div>
+</div>
+<div class="col-lg-4 col-colored">
+<h5 class="mb-3"><i class="bi bi-journal-text me-1"></i> Rekap Resort per Tanggal (Editable)</h5>
+<div class="row g-2">
+<div class="col-6"><label class="form-label">Tanggal</label><input class="form-control" id="rkTanggal" type="date"/></div>
+<div class="col-6"><label class="form-label">Resort</label><select class="form-select" id="rkResort"><option value="all">Semua</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+<div class="col-12"><button class="btn btn-soft w-100" id="btnRekap"><i class="bi bi-bar-chart"></i> Lihat Rekap</button></div>
+<div class="col-12">
+<div class="table-responsive">
+<table class="table table-sm" id="tblRekap">
+<thead><tr><th>Tanggal</th><th>Resort</th><th>Target</th><th>Storting</th><th>Indeks %</th><th>Kelola</th></tr></thead>
+<tbody></tbody>
+<tfoot><tr><th>Total</th><th>–</th><th id="rkTargetTotal">Rp0</th><th id="rkStortingTotal">Rp0</th><th id="rkIndeksTotal">0%</th><th></th></tr></tfoot>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="row g-3 mt-3">
+<div class="col-12 col-colored">
+<h5 class="mb-2"><i class="bi bi-clock-history me-1"></i> Riwayat Angsuran per Anggota (Bisa Edit/Hapus)</h5>
+<div class="row g-2 align-items-end">
+<div class="col-md-3"><label class="form-label">No. Langganan</label><input class="form-control" id="rhLangganan" placeholder="masukkan no"/></div>
+<div class="col-md-2"><button class="btn btn-soft w-100" id="btnRiwayat">Tampilkan</button></div>
+</div>
+<div class="table-responsive mt-2">
+<table class="table table-sm" id="tblRiwayat">
+<thead><tr><th>Tanggal</th><th>Bayar</th><th>Sisa Saldo</th><th>Aksi</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<!-- TAB 4: SIMPANAN WAJIB -->
+<div class="tab-pane fade" id="tabWajib" role="tabpanel">
+<div class="row g-3">
+<div class="col-md-3 col-colored">
+<h5 class="mb-3">Filter Resort</h5>
+<select class="form-select mb-2" id="wjResort">
+<option value="all">Semua</option>
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+</select>
+<button class="btn btn-soft w-100" id="btnWajib">Muat Tabel</button>
+<div class="mt-3">
+<div class="d-flex justify-content-between"><span>Total Anggota</span><strong id="wjAnggota">0</strong></div>
+<div class="d-flex justify-content-between"><span>Total Wajib</span><strong id="wjTotal">Rp0</strong></div>
+</div>
+</div>
+<div class="col-md-9 col-colored">
+<h5 class="mb-2">Tabel Simpanan Wajib Anggota</h5>
+<div class="table-responsive">
+<table class="table table-hover" id="tblWajib">
+<thead><tr><th>#</th><th>No. Langganan</th><th>Nama</th><th>Alamat</th><th>Pinjaman (Rp)</th><th>Pinj. Ke</th><th>Total Simp. Wajib</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<!-- TAB 5: TOTAL & EKSPOR -->
+<div class="tab-pane fade" id="tabTotal" role="tabpanel">
+<div class="row g-3">
+<div class="col-md-4 col-colored">
+<h5 class="mb-3"><i class="bi bi-calendar3 me-1"></i> Total / Bulan</h5>
+<div class="row g-2">
+<div class="col-6"><label class="form-label">Bulan</label><input class="form-control" id="totBulan" type="month"/></div>
+<div class="col-6"><label class="form-label">Hari Kerja</label><input class="form-control" id="totHariKerja" min="1" type="number" value="24"/></div>
+<div class="col-12"><button class="btn btn-soft w-100" id="btnHitungTotal">Hitung</button></div>
+<div class="col-12">
+<div class="d-flex justify-content-between"><span>Total Anggota</span><strong id="totAnggota">0</strong></div>
+<div class="d-flex justify-content-between"><span>Total Pinjaman Bulan</span><strong id="totPinjamanBulan">Rp0</strong></div>
+<div class="d-flex justify-content-between"><span>Total Storting Bulan</span><strong id="totStortingBulan">Rp0</strong></div>
+<div class="d-flex justify-content-between"><span>Rata / Hari Kerja</span><strong id="totRata">Rp0</strong></div>
+</div>
+</div>
+</div>
+<div class="col-md-4 col-colored">
+<h5 class="mb-3"><i class="bi bi-diagram-3 me-1"></i> Piutang per Resort</h5>
+<div class="table-responsive">
+<table class="table table-sm" id="tblPiutangResort">
+<thead><tr><th>Resort</th><th>Anggota</th><th>Saldo Piutang</th></tr></thead>
+<tbody></tbody>
+<tfoot><tr><th>Total</th><th id="prAnggota">0</th><th id="prPiutang">Rp0</th></tr></tfoot>
+</table>
+</div>
+</div>
+<div class="col-md-4 col-colored">
+<h5 class="mb-3"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Ekspor</h5>
+<button class="btn btn-success w-100 mb-2" id="btnExportExcel"><i class="bi bi-download me-1"></i>Export ke Excel</button>
+<button class="btn btn-primary w-100" id="btnCetak"><i class="bi bi-printer me-1"></i>Cetak Rekapan Bulan</button>
+<div class="small text-secondary">Sheet: Pinjaman Aktif, Riwayat Angsuran, Simpanan Wajib, Piutang Resort.</div>
+</div>
+</div>
+</div>
+<div class="tab-pane fade" id="tabEnam" role="tabpanel">
+<div class="row g-3">
+<div class="col-lg-4 col-colored">
+<h5 class="mb-3"><i class="bi bi-journal-plus me-1"></i> Input Data Kegiatan Harian</h5>
+<div class="row g-2">
+<div class="col-12"><label class="form-label">Tanggal</label><input class="form-control" id="hkTanggal" type="date"/></div>
+<div class="col-12"><label class="form-label">Resort</label>
+<select class="form-select" id="hkResort">
+<option value="1">1 (Senin)</option>
+<option value="2">2 (Selasa)</option>
+<option value="3">3 (Rabu)</option>
+<option value="4">4 (Kamis)</option>
+<option value="5">5 (Jumat)</option>
+</select>
+</div>
+<div class="col-6"><label class="form-label">HK ke-</label><input class="form-control" id="hkKe" min="1" type="number" value="1"/></div>
+<div class="col-6"><label class="form-label">Target Resort</label><input class="form-control" id="hkTarget" min="0" type="number"/></div>
+<div class="col-4"><label class="form-label">Lalu</label><input class="form-control" id="hkLalu" min="0" type="number"/></div>
+<div class="col-4"><label class="form-label">Masuk</label><input class="form-control" id="hkMasuk" min="0" type="number" value="0"/></div>
+<div class="col-4"><label class="form-label">Keluar</label><input class="form-control" id="hkKeluar" min="0" type="number" value="0"/></div>
+<div class="col-6"><label class="form-label">Kini</label><input class="form-control" disabled="" id="hkKini"/></div>
+<div class="col-6"><label class="form-label">(+/- Anggota)</label><input class="form-control" disabled="" id="hkPlusMinus"/></div>
+<div class="col-6"><label class="form-label">Target (Kini)</label><input class="form-control" id="hkTargetKini" type="number"/></div>
+<div class="col-6"><label class="form-label">Storting (Kini)</label><input class="form-control" id="hkStortingKini" type="number"/></div>
+<div class="col-6"><label class="form-label">Drop (Kini)</label><input class="form-control" id="hkDropKini" type="number"/></div>
+<div class="col-12"><button class="btn btn-success w-100" id="btnTambahHK"><i class="bi bi-plus-circle me-1"></i>Tambah / Simpan</button></div>
+</div>
+</div>
+<div class="col-lg-8 col-colored">
+<div class="d-flex justify-content-between align-items-center mb-2">
+<h5 class="m-0"><i class="bi bi-table me-1"></i> Tabel Kegiatan Harian</h5>
+<div class="d-flex gap-2">
+<select class="form-select form-select-sm" id="filterResortHK" style="width:auto">
+<option value="all">Semua Resort</option>
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+</select>
+<input class="form-control form-control-sm" id="searchTanggalHK" placeholder="Cari tanggal"/>
+<button class="btn btn-soft btn-sm" id="btnRefreshHK"><i class="bi bi-arrow-clockwise"></i></button>
+<button class="btn btn-success btn-sm" id="btnExportHK"><i class="bi bi-download"></i></button>
+<button class="btn btn-primary btn-sm" id="btnPrintHK"><i class="bi bi-printer"></i></button>
+</div>
+</div>
+<div class="table-responsive">
+<table class="table table-hover table-sm" id="tblHK">
+<thead><tr><th>Tanggal</th><th>Resort</th><th>HK ke</th><th>Lalu</th><th>Masuk</th><th>Keluar</th><th>Kini</th><th>Target</th><th>Storting</th><th>Drop</th><th>Indeks %</th><th>Aksi</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="row g-3 mt-3">
+<div class="col-12 col-colored">
+<h5 class="mb-2"><i class="bi bi-bar-chart-line me-1"></i> Dashboard Kegiatan Harian</h5>
+<div class="d-flex flex-wrap gap-3">
+<div>Total HK: <strong id="dashTotalHK">0</strong></div>
+<div>Storting Total: <strong id="dashStortingTotal">Rp0</strong></div>
+<div>Target Total: <strong id="dashTargetTotal">Rp0</strong></div>
+<div>Indeks %: <strong id="dashIndeksTotal">0%</strong></div>
+<div>Rata-rata Storting/HK: <strong id="dashAvgStorting">Rp0</strong></div><div>Rata-rata Drop/HK: <strong id="dashAvgDrop">Rp0</strong></div></div>
+</div>
+</div>
+</div><div class="tab-pane fade" id="tabLunas" role="tabpanel">
+<div class="row g-3">
+<div class="col-12 col-colored">
+<h5 class="mb-2"><i class="bi bi-check2-circle me-1"></i> Daftar Pinjaman Lunas</h5>
+<div class="mb-3 d-flex gap-2 align-items-center">
+<label class="form-label m-0">Filter Resort:</label>
+<select class="form-select w-auto" id="filterLunasResort">
+<option value="all">Semua</option>
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+</select>
+<button class="btn btn-soft btn-sm" id="btnRefreshLunas"><i class="bi bi-arrow-clockwise"></i></button>
+</div>
+
+<div class="d-flex justify-content-between mb-2">
+<span>Total Pinjaman Lunas</span><strong id="lunasTotal">Rp0</strong>
+</div>
+<div class="table-responsive">
+<table class="table table-hover align-middle" id="tblLunas">
+<thead>
+<tr>
+<th>#</th>
+<th>No. Langganan</th>
+<th>Nama</th>
+<th>Alamat</th>
+<th>Pinjaman (Rp)</th>
+<th>Pinj. Ke</th>
+<th>Tenor</th>
+<th>Tanggal Pinjaman</th>
+<th>Tanggal Lunas</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+</div>
+<script>
+function renderLunas(){
+  const db = loadDB();
+  const tbody = document.getElementById('tblLunas').querySelector('tbody');
+  tbody.innerHTML='';
+  const resFilter = document.getElementById('filterLunasResort')?.value || 'all';
+  let list = db.loans.filter(l => l.status==='Lunas' && (resFilter==='all' || String(l.resort)===String(resFilter)));
+  list.sort((a,b)=>a.memberId.localeCompare(b.memberId));
+  let totalLunas = 0;
+  list.forEach((l,idx)=>{ totalLunas += l.pokok||0;
+    let lastPay = (l.payments||[]).slice(-1)[0]?.date || '-';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${idx+1}</td>
+      <td>${l.memberId}</td>
+      <td>${l.name}</td>
+      <td>${l.alamat}</td>
+      <td>Rp${fmt.format(Math.round(l.pokok||0))}</td>
+      <td>${l.pinjamanKe}</td>
+      <td>${l.tenor}</td>
+      <td>${l.tanggal}</td>
+      <td>${lastPay}</td>
+    `;
+    tbody.appendChild(tr);
+  el('lunasTotal').textContent = rp(totalLunas);
+  });
+}
+const tabBtn = document.querySelector('button[data-bs-target="#tabLunas"]');
+if(tabBtn) tabBtn.addEventListener('click', renderLunas);
+
+document.getElementById('btnRefreshLunas')?.addEventListener('click', renderLunas);
+document.getElementById('filterLunasResort')?.addEventListener('change', renderLunas);
+</script>
+</div></div>
+</div>
+<!-- MODALS: Edit Resort, Edit Payment, Manage Payments of Rekap -->
+<div class="modal fade" id="modalResort" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content soft">
+<div class="modal-header">
+<h5 class="modal-title">Edit Data Anggota</h5>
+<button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+</div>
+<div class="modal-body">
+<input id="mdLoanId" type="hidden"/>
+<div class="mb-2"><label class="form-label">No. Langganan</label><input class="form-control" disabled="" id="mdMemberId"/></div>
+<div class="mb-2"><label class="form-label">Nama</label><input class="form-control" id="mdNama"/></div>
+<div class="mb-2"><label class="form-label">Alamat</label><input class="form-control" id="mdAlamat"/></div>
+<div class="mb-2"><label class="form-label">Besar Pinjaman (Rp)</label><input class="form-control" id="mdPokok" type="number"/></div>
+<div class="small text-secondary">Perubahan pinjaman akan otomatis menghitung ulang angsuran &amp; piutang.</div>
+</div>
+<div class="modal-footer">
+<button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+<button class="btn btn-primary" id="btnSaveResort">Simpan</button>
+</div>
+</div>
+</div>
+</div>
+<div class="modal fade" id="modalPay" tabindex="-1">
+<div class="modal-dialog">
+<div class="modal-content soft">
+<div class="modal-header">
+<h5 class="modal-title">Edit Angsuran</h5>
+<button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+</div>
+<div class="modal-body">
+<input id="mdPayId" type="hidden"/>
+<div class="mb-2"><label class="form-label">Tanggal</label><input class="form-control" id="mdPayDate" type="date"/></div>
+<div class="mb-2"><label class="form-label">Nominal (Rp)</label><input class="form-control" id="mdPayAmount" type="number"/></div>
+<div class="form-text text-secondary">Perubahan akan menghitung ulang saldo &amp; indeks terkait.</div>
+</div>
+<div class="modal-footer">
+<button class="btn btn-outline-danger me-auto" id="btnDeletePay"><i class="bi bi-trash3"></i> Hapus</button>
+<button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+<button class="btn btn-primary" id="btnSavePay">Simpan</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Manage payments for selected Rekap row -->
+<div class="modal fade" id="modalRekapList" tabindex="-1">
+<div class="modal-dialog modal-lg">
+<div class="modal-content soft">
+<div class="modal-header">
+<h5 class="modal-title">Kelola Pembayaran — <span id="rkCaption"></span></h5>
+<button aria-label="Close" class="btn-close" data-bs-dismiss="modal" type="button"></button>
+</div>
+<div class="modal-body">
+<div class="table-responsive">
+<table class="table table-sm" id="tblRekapPays">
+<thead><tr><th>No. Langganan</th><th>Nama</th><th>Tanggal</th><th>Nominal</th><th>Aksi</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+<div class="modal-footer">
+<button class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+    // ====== UTIL ======
+    const fmt = new Intl.NumberFormat('id-ID');
+    const rp = n => 'Rp' + fmt.format(Math.round(n||0));
+    const todayStr = () => new Date().toISOString().slice(0,10);
+
+    // ====== DATA MODEL ======
+
+    // Helpers untuk logika target mingguan as-of tanggal
+    function parseDate(d){ const [y,m,dd] = d.split('-').map(Number); return new Date(y, m-1, dd); }
+    function formatDate(d){ return d.toISOString().slice(0,10); }
+    // Ambil Senin dalam minggu dari tanggal tertentu (Senin-Jumat dianggap minggu kerja)
+    function getWeekStart(dateStr){
+      const d = parseDate(dateStr||todayStr());
+      const day = d.getDay(); // Minggu=0, Senin=1,...
+      const diff = (day===0 ? -6 : 1 - day); // geser ke Senin
+      const start = new Date(d); start.setDate(d.getDate()+diff);
+      return formatDate(start);
+    }
+    // Ambil loan terbaru per member yang sudah ada sebelum week start (loan.tanggal < weekStart)
+    function latestLoansAsOf(weekStart, resort='all'){
+      const db = loadDB();
+      const today = todayStr();
+      // ambil semua loan sebelum minggu mulai
+      const rows = db.loans.filter(l => 
+        (resort==='all' || String(l.resort)===String(resort)) && 
+        l.tanggal < weekStart
+      );
+      const latest = {};
+      rows.forEach(l=>{
+        const key = l.memberId;
+        if(!latest[key] || latest[key].pinjamanKe < l.pinjamanKe) latest[key] = l;
+      });
+
+      // jika minggu berjalan, pastikan target tidak berkurang meskipun loan dihapus karena lunas
+      if(weekStart <= today){
+        db.payments.forEach(p=>{
+          if(p.date < today && (resort==='all' || String(p.resort)===String(resort))){
+            const loan = db.loans.find(l=>l.id===p.loanId);
+            if(loan && !latest[loan.memberId]) latest[loan.memberId] = loan;
+          }
+        });
+      }
+
+      return Object.values(latest);
+    }
+    
+    function snapshotWeeklyTargets(dateStr){
+      const ws = getWeekStart(dateStr||todayStr());
+      const db = loadDB();
+      // kalau sudah ada snapshot untuk minggu ini, jangan buat lagi
+      if(db.targetLogs && db.targetLogs.find(t=>t.weekStart===ws)) return;
+      const targets = ['1','2','3','4','5'].map(r=>({
+        weekStart: ws,
+        resort: r,
+        target: allActiveLoans()
+                  .filter(l=>String(l.resort)===r)
+                  .reduce((a,b)=>a+(b.angsuranMinggu||0),0)
+      }));
+      db.targetLogs = db.targetLogs || [];
+      db.targetLogs.push(...targets);
+      saveDB(db);
+    }
+
+    function targetByResortAsOf(resort, dateStr){
+      const ws = getWeekStart(dateStr||todayStr());
+      // gunakan latestLoansAsOf (sudah diperbaiki agar target minggu berjalan tetap utuh)
+      const db = loadDB();
+      // cek snapshot dulu
+      const snap = db.targetLogs?.find(t=>t.weekStart===ws && String(t.resort)===String(resort));
+      if(snap) return snap.target;
+      const list = latestLoansAsOf(ws, resort);
+      return list.reduce((a,b)=>a+(b.angsuranMinggu||0),0);
+    }
+    const DBKEY = 'ksp_mam_huda_v1'; // tetap agar data lama terbaca
+
+    function loadDB(){
+      const raw = localStorage.getItem(DBKEY);
+      if(!raw) return { members: [], loans: [], payments: [], hkLogs: [] };
+      try{ return migrate(JSON.parse(raw)); }catch{ return { members: [], loans: [], payments: [] }; }
+    }
+    function saveDB(db){ localStorage.setItem(DBKEY, JSON.stringify(db)); refreshSummaries(); }
+
+    // Loan shape:
+    // { id, memberId, resort, name, alamat, tanggal, pinjamanKe, pokok, tenor,
+    //   wajib2, admin3, bersih, totalKembali, angsuranMinggu, outstanding, status,
+    //   payments:[{id, date, amount, balanceAfter}] }
+    // Payment log:
+    // db.payments: {id, loanId, memberId, resort, date, amount}
+
+    function migrate(db){ db.hkLogs = db.hkLogs || [];
+      db.targetLogs = db.targetLogs || []; // simpan snapshot target mingguan
+      // Pastikan setiap loan punya payments array & setiap payment punya id
+      db.loans = db.loans||[]; db.payments = db.payments||[];
+      const byId = {}; db.loans.forEach(l=>{ if(!l.id) l.id = crypto.randomUUID(); byId[l.id]=l; l.payments = l.payments||[]; });
+      // Tambah id di loan.payments jika belum ada, dan coba tautkan ke db.payments (by member/date/amount)
+      db.loans.forEach(l=>{
+        l.payments.forEach(p=>{ if(!p.id) p.id = crypto.randomUUID(); });
+      });
+      // Tambah loanId & sinkron ke loan.payments
+      db.payments.forEach(p=>{
+        if(!p.id) p.id = crypto.randomUUID();
+        if(!p.loanId){
+          // heuristik: pilih loan terbaru untuk member pada/terdekat sebelum tanggal bayar
+          const cand = db.loans.filter(x=>x.memberId===p.memberId).sort((a,b)=> b.pinjamanKe - a.pinjamanKe)[0];
+          if(cand) p.loanId = cand.id;
+        }
+        // jika belum ada entry di loan.payments dengan id ini, tambahkan
+        const loan = byId[p.loanId];
+        if(loan){
+          loan.payments = loan.payments||[];
+          if(!loan.payments.find(x=>x.id===p.id)){
+            loan.payments.push({id:p.id, date:p.date, amount:p.amount, balanceAfter:0});
+          }
+        }
+      });
+      // Recalc semua loan
+      db.loans.forEach(recalcLoan);
+      db.loans.forEach(recalcLoanPayments);
+      return db;
+    }
+
+    function recalcLoan(l){
+      l.wajib2 = l.pokok * 0.02;
+      l.admin3 = l.pokok * 0.03;
+      l.bersih = l.pokok - l.wajib2 - l.admin3;
+      l.totalKembali = l.pokok * 1.20;
+      l.angsuranMinggu = l.totalKembali / (Number(l.tenor)||12);
+      return l;
+    }
+
+    function recalcLoanPayments(l){
+      l.payments = (l.payments||[]).sort((a,b)=> a.date.localeCompare(b.date));
+      let bal = l.totalKembali;
+      l.payments.forEach(p=>{ bal = Math.max(0, bal - Number(p.amount||0)); p.balanceAfter = bal; });
+      l.outstanding = bal;
+      l.status = l.outstanding <= 1 ? 'Lunas' : 'Belum Lunas';
+      return l;
+    }
+
+    function genMemberNo(resort){
+      const db = loadDB();
+      const prefix = String(resort).padStart(3,'0');
+      const nums = db.loans.filter(l=>String(l.resort)==String(resort)).map(l=>Number((l.memberId||'000-0000').split('-')[1]));
+      const next = (Math.max(0, ...nums) + 1).toString().padStart(4,'0');
+      return `${prefix}-${next}`;
+    }
+
+    function addLoan(data){
+      const db = loadDB();
+      const loan = recalcLoan({
+        id: crypto.randomUUID(),
+        memberId: data.memberId,
+        resort: data.resort,
+        name: data.name,
+        alamat: data.alamat,
+        tanggal: data.tanggal,
+        pinjamanKe: data.pinjamanKe,
+        pokok: Number(data.pokok||0),
+        tenor: Number(data.tenor||12),
+        payments: [],
+      });
+      recalcLoanPayments(loan);
+      db.loans.push(loan);
+      saveDB(db);
+      return loan;
+    }
+
+    function updateLoan(loan){
+      const db = loadDB();
+      const idx = db.loans.findIndex(x=>x.id===loan.id);
+      if(idx>=0){ db.loans[idx] = loan; saveDB(db);} 
+    }
+
+    function deleteLoan(id){
+      const db = loadDB();
+      // jangan hapus payments agar storting & target tetap konsisten
+      db.loans = db.loans.filter(l=>l.id!==id);
+      saveDB(db);
+    }
+
+    function findActiveLoanByMember(memberId){
+      const db = loadDB();
+      const loans = db.loans.filter(l=>l.memberId===memberId);
+      loans.sort((a,b)=>b.pinjamanKe - a.pinjamanKe);
+      return loans.find(l=>l.status==='Belum Lunas') || loans[0];
+    }
+
+    function loansByResort(res){
+      const db = loadDB();
+      let rows = db.loans;
+      if(res!=='all') rows = rows.filter(l=>String(l.resort)===String(res));
+      const latest = {};
+      rows.forEach(l=>{ if(!latest[l.memberId] || latest[l.memberId].pinjamanKe < l.pinjamanKe) latest[l.memberId]=l; });
+      return Object.values(latest);
+    }
+
+    function allActiveLoans(){
+      const db = loadDB();
+      const latest = {};
+      db.loans.forEach(l=>{ if(!latest[l.memberId] || latest[l.memberId].pinjamanKe < l.pinjamanKe) latest[l.memberId]=l; });
+      return Object.values(latest).filter(l=>l.status==='Belum Lunas');
+    }
+
+    // ===== Payments API (add/edit/delete) =====
+    function recordPayment(memberId, amount, date){
+      const db = loadDB();
+      const loans = db.loans.filter(l=>l.memberId===memberId).sort((a,b)=>b.pinjamanKe-a.pinjamanKe);
+      const loan = loans[0];
+      if(!loan) return null;
+      const payId = crypto.randomUUID();
+      const pay = { id: payId, date, amount:Number(amount||0), balanceAfter:0 };
+      loan.payments.push(pay);
+      recalcLoanPayments(loan);
+      db.payments.push({id:payId, loanId:loan.id, memberId, resort: loan.resort, date, amount:Number(amount||0)});
+      saveDB(db);
+      return loan;
+    }
+
+    function editPayment(payId, newDate, newAmount){
+      const db = loadDB();
+      // Update in db.payments
+      const p = db.payments.find(x=>x.id===payId);
+      if(!p) return false;
+      if(newDate) p.date = newDate;
+      if(newAmount!=null) p.amount = Number(newAmount);
+      // Update in loan.payments
+      const loan = db.loans.find(l=>l.id===p.loanId);
+      if(loan){
+        const lp = (loan.payments||[]).find(x=>x.id===payId);
+        if(lp){ lp.date = p.date; lp.amount = p.amount; }
+        recalcLoan(loan); recalcLoanPayments(loan);
+      }
+      saveDB(db); return true;
+    }
+    function deletePayment(payId){
+      const db = loadDB();
+      const p = db.payments.find(x=>x.id===payId);
+      if(!p) return false;
+      const loan = db.loans.find(l=>l.id===p.loanId);
+      if(loan){ loan.payments = (loan.payments||[]).filter(x=>x.id!==payId); recalcLoanPayments(loan); }
+      db.payments = db.payments.filter(x=>x.id!==payId);
+      saveDB(db); return true;
+    }
+
+    function paymentsByMonth(ym){
+      const db = loadDB();
+      return db.payments.filter(p=>p.date?.slice(0,7)===ym);
+    }
+
+    function targetByResort(resort){
+      return allActiveLoans().filter(l=>String(l.resort)===String(resort)).reduce((a,b)=>a+(b.angsuranMinggu||0),0);
+    }
+
+    function resortStats(){
+      const act = allActiveLoans();
+      const by = { '1':{anggota:0, piutang:0}, '2':{anggota:0, piutang:0}, '3':{anggota:0, piutang:0}, '4':{anggota:0, piutang:0}, '5':{anggota:0, piutang:0} };
+      act.forEach(l=>{ const r=String(l.resort); by[r].anggota++; by[r].piutang+= (l.outstanding||0); });
+      return by;
+    }
+
+    // ====== UI HOOKS ======
+    const el = id => document.getElementById(id);
+
+    // Hitung otomatis tab 1
+    function updateHitung(){
+      const pokok = Number(el('pbPokok').value||0);
+      const tenor = Number(el('pbTenor').value||12);
+      const wajib = pokok*0.02, admin=pokok*0.03, bersih=pokok-wajib-admin, kembali=pokok*1.20, angsuran=kembali/tenor;
+      el('hWajib').value = rp(wajib);
+      el('hAdmin').value = rp(admin);
+      el('hBersih').value = rp(bersih);
+      el('hKembali').value = rp(kembali);
+      el('hAngsuran').value = rp(angsuran);
+    }
+    ['pbPokok','pbTenor'].forEach(id=>document.addEventListener('input', e=>{ if(e.target.id===id) updateHitung(); }));
+
+    el('btnGenNo').addEventListener('click', ()=>{ el('pbLangganan').value = genMemberNo(el('pbResort').value); });
+
+    el('btnSimpanPinjaman').addEventListener('click', ()=>{
+      const resort = el('pbResort').value;
+      const memberId = el('pbLangganan').value || genMemberNo(resort);
+      const data = {
+        memberId,
+        resort,
+        name: el('pbNama').value.trim(),
+        alamat: el('pbAlamat').value.trim(),
+        tanggal: el('pbTanggal').value || todayStr(),
+        pinjamanKe: Number(el('pbKe').value||1),
+        pokok: Number(el('pbPokok').value||0),
+        tenor: Number(el('pbTenor').value||12)
+      };
+      if(!data.name || !data.alamat || !data.pokok){ alert('Lengkapi Nama, Alamat, dan Besar Pinjaman.'); return; }
+      const loan = addLoan(data);
+      alert('Pinjaman disimpan. No Langganan: '+loan.memberId);
+      ['pbNama','pbAlamat','pbPokok'].forEach(i=>el(i).value='');
+      el('pbLangganan').value='';
+      updateHitung();
+      refreshSummaries();
+    });
+
+    el('btnPinjamLagi').addEventListener('click', ()=>{
+      const memberId = el('plLangganan').value.trim();
+      if(!memberId){ alert('Isi nomor langganan.'); return; }
+      const db = loadDB();
+      const loans = db.loans.filter(l=>l.memberId===memberId);
+      if(loans.length===0){ alert('Nomor tidak ditemukan.'); return; }
+      loans.sort((a,b)=>b.pinjamanKe-a.pinjamanKe);
+      const last = loans[0];
+      if(last.status!=='Lunas'){ alert('Pinjaman terakhir belum lunas.'); return; }
+      const data = {
+        memberId,
+        resort: last.resort,
+        name: last.name,
+        alamat: last.alamat,
+        tanggal: el('plTanggal').value || todayStr(),
+        pinjamanKe: (last.pinjamanKe||0)+1,
+        pokok: Number(el('plPokok').value||0),
+        tenor: Number(el('plTenor').value||12)
+      };
+      if(!data.pokok){ alert('Masukkan besar pinjaman baru.'); return; }
+      const loan = addLoan(data);
+      alert('Pinjaman baru dibuat. Pinjaman ke-'+loan.pinjamanKe);
+      refreshSummaries();
+    });
+
+    // ===== TAB 2: Resort (editable) =====
+    let resortModal;
+    function renderResort(){
+      const res = el('filterResort').value;
+      const list = loansByResort(res);
+      const tbody = el('tblResort').querySelector('tbody');
+      tbody.innerHTML = '';
+      list.sort((a,b)=> (String(a.memberId)).localeCompare(String(b.memberId)) );
+      list.forEach((l,idx)=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx+1}</td>
+          <td>${l.memberId}</td>
+          <td>${l.name}</td>
+          <td>${l.alamat}</td>
+          <td>${rp(l.pokok)}</td>
+          <td>${l.pinjamanKe}</td>
+          <td>${l.tenor}</td>
+          <td>${rp(l.outstanding||0)}</td>
+          <td><span class="badge text-bg-${l.status==='Lunas'?'success':'warning'}">${l.status}</span></td>
+          <td>
+            <button class="btn btn-sm btn-soft me-1" data-id="${l.id}" data-act="edit"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-sm btn-outline-danger" data-id="${l.id}" data-act="del"><i class="bi bi-trash"></i></button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+      const aktif = list.filter(l=>l.status==='Belum Lunas').length;
+      const lunas = list.filter(l=>l.status==='Lunas').length;
+      el('resAnggotaAktif').textContent = aktif;
+      el('resAnggotaLunas').textContent = lunas;
+      el('resTotalAnggota').textContent = list.length;
+      const today = todayStr();
+      const target = (res==='all'?[1,2,3,4,5].reduce((a,r)=>a+targetByResortAsOf(r, today),0):targetByResortAsOf(res, today));
+      el('resTarget').textContent = rp(target);
+
+      // bind actions
+      tbody.querySelectorAll('button').forEach(btn=>{
+        btn.addEventListener('click', (ev)=>{
+          const id = ev.currentTarget.getAttribute('data-id');
+          const act = ev.currentTarget.getAttribute('data-act');
+          const db = loadDB();
+          const loan = db.loans.find(x=>x.id===id);
+          if(!loan) return;
+          if(act==='del'){
+            if(confirm('Hapus pinjaman ini?')){ deleteLoan(id); renderResort(); refreshSummaries(); }
+          } else if(act==='edit'){
+            // open modal
+            el('mdLoanId').value = loan.id;
+            el('mdMemberId').value = loan.memberId;
+            el('mdNama').value = loan.name;
+            el('mdAlamat').value = loan.alamat;
+            el('mdPokok').value = loan.pokok;
+            resortModal = new bootstrap.Modal(document.getElementById('modalResort'));
+            resortModal.show();
+          }
+        });
+      });
+    }
+    el('btnRefreshResort').addEventListener('click', renderResort);
+
+    el('btnSaveResort').addEventListener('click', ()=>{
+      const db = loadDB();
+      const loan = db.loans.find(l=>l.id===el('mdLoanId').value);
+      if(!loan) return;
+      loan.name = el('mdNama').value.trim();
+      loan.alamat = el('mdAlamat').value.trim();
+      const np = Number(el('mdPokok').value||loan.pokok);
+      loan.pokok = np;
+      recalcLoan(loan); recalcLoanPayments(loan);
+      updateLoan(loan);
+      resortModal?.hide();
+      renderResort(); refreshSummaries();
+    });
+
+    // ===== TAB 3: Angsuran & Rekap (editable) =====
+    let currentLoan = null, payModal, rekapListModal;
+
+    el('btnCariAnggota').addEventListener('click', ()=>{
+      const no = el('agCari').value.trim();
+      if(!no){ alert('Masukkan nomor langganan.'); return; }
+      currentLoan = findActiveLoanByMember(no);
+      if(!currentLoan){ alert('Data tidak ditemukan.'); return; }
+      el('agResort').value = currentLoan.resort;
+      el('agSaldoLalu').value = rp(currentLoan.outstanding||currentLoan.totalKembali);
+      el('agBayar').value = '';
+      el('agSaldoSetelah').value = '';
+      el('agTanggal').value = todayStr();
+      el('agDetail').innerHTML = `
+        <div class="pill mb-2"><i class="bi bi-person"></i><span>${currentLoan.name}</span></div>
+        <div>No: <strong>${currentLoan.memberId}</strong> | Resort <strong>${currentLoan.resort}</strong></div>
+        <div>Pokok: <strong>${rp(currentLoan.pokok)}</strong> | Tenor: <strong>${currentLoan.tenor}</strong></div>
+        <div>Angsuran/Minggu: <strong>${rp(currentLoan.angsuranMinggu)}</strong></div>
+      `;
+      el('btnSimpanAngsuran').disabled = false;
+    });
+
+    el('agBayar').addEventListener('input', ()=>{
+      if(!currentLoan) return; const bayar = Number(el('agBayar').value||0); const sisa = Math.max(0, (currentLoan.outstanding||currentLoan.totalKembali) - bayar); el('agSaldoSetelah').value = rp(sisa);
+    });
+
+    el('btnSimpanAngsuran').addEventListener('click', ()=>{
+      if(!currentLoan) return;
+      const tgl = el('agTanggal').value || todayStr();
+      const bayar = Number(el('agBayar').value||0);
+      if(bayar<=0){ alert('Masukkan nominal bayar.'); return; }
+      const updated = recordPayment(currentLoan.memberId, bayar, tgl);
+      alert('Angsuran tersimpan. Sisa: '+rp(updated.outstanding));
+      currentLoan = updated;
+      el('agSaldoLalu').value = rp(updated.outstanding);
+      el('agBayar').value = '';
+      el('agSaldoSetelah').value = '';
+      refreshSummaries();
+    });
+
+    function renderRekap(){
+      const tgl = el('rkTanggal').value || todayStr();
+      const res = el('rkResort').value;
+      const db = loadDB();
+      const resorts = res==='all' ? ['1','2','3','4','5'] : [String(res)];
+      const tbody = el('tblRekap').querySelector('tbody');
+      tbody.innerHTML='';
+      let targetTotal=0, stortingTotal=0;
+      resorts.forEach(r=>{
+        const target = targetByResortAsOf(r, tgl);
+        const pays = db.payments.filter(p=>p.date===tgl && String(p.resort)===String(r));
+        const storting = pays.reduce((a,b)=>a+b.amount,0);
+        targetTotal+=target; stortingTotal+=storting;
+        const idx = target>0 ? (storting/target*100) : 0;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${tgl}</td><td>${r}</td><td>${rp(target)}</td><td>${rp(storting)}</td><td>${idx.toFixed(1)}%</td>
+          <td><button class="btn btn-sm btn-soft" data-date="${tgl}" data-resort="${r}" data-act="manage"><i class="bi bi-pencil-square"></i> Kelola</button></td>`;
+        tbody.appendChild(tr);
+      });
+      const idxTotal = targetTotal>0 ? (stortingTotal/targetTotal*100) : 0;
+      el('rkTargetTotal').textContent = rp(targetTotal);
+      el('rkStortingTotal').textContent = rp(stortingTotal);
+      el('rkIndeksTotal').textContent = idxTotal.toFixed(1)+'%';
+
+      tbody.querySelectorAll('button[data-act="manage"]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const tgl = btn.getAttribute('data-date');
+          const res = btn.getAttribute('data-resort');
+          openRekapManage(tgl, res);
+        });
+      });
+    }
+    el('btnRekap').addEventListener('click', renderRekap);
+
+    function openRekapManage(tgl, resort){
+      const db = loadDB();
+      const tbody = el('tblRekapPays').querySelector('tbody');
+      tbody.innerHTML='';
+      const pays = db.payments.filter(p=>p.date===tgl && String(p.resort)===String(resort));
+      pays.forEach(p=>{
+        const loan = db.loans.find(l=>l.id===p.loanId) || {};
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${p.memberId}</td><td>${loan.name||'-'}</td><td>${p.date}</td><td>${rp(p.amount)}</td>
+          <td>
+            <button class="btn btn-sm btn-soft" data-id="${p.id}" data-act="edit"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-sm btn-outline-danger" data-id="${p.id}" data-act="del"><i class="bi bi-trash"></i></button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+      el('rkCaption').textContent = `Tanggal ${tgl} — Resort ${resort}`;
+      rekapListModal = new bootstrap.Modal(document.getElementById('modalRekapList'));
+      rekapListModal.show();
+
+      // bind
+      tbody.querySelectorAll('button').forEach(b=>{
+        b.addEventListener('click', ()=>{
+          const id = b.getAttribute('data-id');
+          const act = b.getAttribute('data-act');
+          if(act==='edit') openPayModal(id);
+          else if(act==='del') { if(confirm('Hapus pembayaran ini?')){ deletePayment(id); openRekapManage(tgl, resort); refreshSummaries(); } }
+        });
+      });
+    }
+
+    // ===== Riwayat per anggota (editable) =====
+    el('btnRiwayat').addEventListener('click', ()=>{
+      const no = el('rhLangganan').value.trim();
+      if(!no){ alert('Isi nomor langganan.'); return; }
+      renderRiwayat(no);
+    });
+
+    function renderRiwayat(no){
+      const db = loadDB();
+      const pays = db.payments.filter(p=>p.memberId===no).sort((a,b)=>a.date.localeCompare(b.date));
+      const tbody = el('tblRiwayat').querySelector('tbody');
+      tbody.innerHTML='';
+      // untuk tampil sisa saldo, gunakan info dari loan tempat payment berada
+      pays.forEach(p=>{
+        const loan = db.loans.find(l=>l.id===p.loanId);
+        let sisa = 0;
+        if(loan){
+          // cari entry di loan.payments yang match id
+          const lp = (loan.payments||[]).find(x=>x.id===p.id);
+          sisa = lp? lp.balanceAfter : (loan.totalKembali - (loan.payments||[]).filter(x=>x.date<=p.date).reduce((a,b)=>a+b.amount,0));
+        }
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${p.date}</td><td>${rp(p.amount)}</td><td>${rp(sisa)}</td>
+          <td>
+            <button class="btn btn-sm btn-soft" data-id="${p.id}" data-act="edit"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-sm btn-outline-danger" data-id="${p.id}" data-act="del"><i class="bi bi-trash"></i></button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+      // bind aksi
+      tbody.querySelectorAll('button').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const id = btn.getAttribute('data-id');
+          const act = btn.getAttribute('data-act');
+          if(act==='edit') openPayModal(id, ()=>renderRiwayat(no));
+          if(act==='del') { if(confirm('Hapus pembayaran ini?')){ deletePayment(id); renderRiwayat(no); refreshSummaries(); } }
+        });
+      });
+    }
+
+    // ===== Payment Modal helpers =====
+    function openPayModal(payId, afterSave){
+      const db = loadDB();
+      const p = db.payments.find(x=>x.id===payId);
+      if(!p) return;
+      el('mdPayId').value = p.id;
+      el('mdPayDate').value = p.date;
+      el('mdPayAmount').value = p.amount;
+      payModal = new bootstrap.Modal(document.getElementById('modalPay'));
+      payModal.show();
+      // inject temporary callback
+      document.getElementById('modalPay').dataset.afterSave = afterSave? '1':'0';
+      document.getElementById('modalPay').dataset.afterRender = afterSave? '1':'0';
+      document.getElementById('modalPay')._afterSave = afterSave;
+    }
+
+    el('btnSavePay').addEventListener('click', ()=>{
+      const id = el('mdPayId').value; const dt = el('mdPayDate').value; const amt = Number(el('mdPayAmount').value||0);
+      if(amt<=0){ alert('Nominal harus > 0'); return; }
+      editPayment(id, dt, amt);
+      payModal?.hide();
+      // refresh riwayat/rekap if needed
+      const m = document.getElementById('modalPay');
+      if(m._afterSave) m._afterSave();
+      renderRekap(); refreshSummaries();
+    });
+    el('btnDeletePay').addEventListener('click', ()=>{
+      if(!confirm('Yakin hapus angsuran ini?')) return;
+      const id = el('mdPayId').value; deletePayment(id); payModal?.hide(); renderRekap(); refreshSummaries();
+    });
+
+    // ===== TAB 4/5 remains similar =====
+    function renderWajib(){
+      const res = el('wjResort').value;
+      let list = loansByResort(res);
+      const tbody = el('tblWajib').querySelector('tbody');
+      tbody.innerHTML='';
+      list.sort((a,b)=>a.memberId.localeCompare(b.memberId));
+      let total=0;
+      list.forEach((l,idx)=>{
+        total += l.wajib2 || 0;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${idx+1}</td><td>${l.memberId}</td><td>${l.name}</td><td>${l.alamat}</td><td>${rp(l.pokok)}</td><td>${l.pinjamanKe}</td><td>${rp(l.wajib2)}</td>`;
+        tbody.appendChild(tr);
+      });
+      el('wjAnggota').textContent = list.length;
+      el('wjTotal').textContent = rp(total);
+    }
+    el('btnWajib').addEventListener('click', renderWajib);
+
+    function paymentsOfMonth(ym){ const db = loadDB(); return db.payments.filter(p=>p.date?.slice(0,7)===ym); }
+    function renderTotals(){
+      const ym = el('totBulan').value || todayStr().slice(0,7);
+      const hk = Number(el('totHariKerja').value||24);
+      const pays = paymentsOfMonth(ym);
+      const db = loadDB();
+      const loansThisMonth = db.loans.filter(l=>l.tanggal.slice(0,7)===ym);
+      el('totAnggota').textContent = new Set(db.loans.filter(l=>l.status==='Belum Lunas').map(l=>l.memberId)).size;
+      const sumPinjaman = loansThisMonth.reduce((a,b)=>a+b.pokok,0);
+      const sumStorting = pays.reduce((a,b)=>a+b.amount,0);
+      el('totPinjamanBulan').textContent = rp(sumPinjaman);
+      el('totStortingBulan').textContent = rp(sumStorting);
+      el('totRata').textContent = rp(sumStorting/Math.max(1,hk));
+
+      const stat = resortStats();
+      const tbody = el('tblPiutangResort').querySelector('tbody');
+      tbody.innerHTML='';
+      let totAng=0, totP=0;
+      Object.entries(stat).forEach(([r,v])=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${r}</td><td>${v.anggota}</td><td>${rp(v.piutang)}</td>`;
+        tbody.appendChild(tr);
+        totAng+=v.anggota; totP+=v.piutang;
+      });
+      el('prAnggota').textContent = totAng;
+      el('prPiutang').textContent = rp(totP);
+    }
+    el('btnHitungTotal').addEventListener('click', renderTotals);
+
+    function exportExcel(){
+      const db = loadDB();
+      const latest = loansByResort('all').map(l=>({
+        Resort: l.resort,
+        NoLangganan: l.memberId,
+        Nama: l.name,
+        Alamat: l.alamat,
+        Pokok: l.pokok,
+        Tenor: l.tenor,
+        TotalKembali: l.totalKembali,
+        AngsuranMinggu: l.angsuranMinggu,
+        Outstanding: l.outstanding,
+        Status: l.status
+      }));
+      const pays = db.payments.map(p=>({Tanggal:p.date, Resort:p.resort, NoLangganan:p.memberId, Bayar:p.amount}));
+      const wajib = loansByResort('all').map(l=>({Resort:l.resort, NoLangganan:l.memberId, Nama:l.name, Wajib2pct:l.wajib2}));
+      const stat = resortStats();
+      const piutangResort = Object.entries(stat).map(([r,v])=>({Resort:r, Anggota:v.anggota, Piutang:v.piutang}));
+
+      const wb = XLSX.utils.book_new();
+      const ws1 = XLSX.utils.json_to_sheet(latest);
+      const ws2 = XLSX.utils.json_to_sheet(pays);
+      const ws3 = XLSX.utils.json_to_sheet(wajib);
+      const ws4 = XLSX.utils.json_to_sheet(piutangResort);
+      XLSX.utils.book_append_sheet(wb, ws1, 'PinjamanAktif');
+      XLSX.utils.book_append_sheet(wb, ws2, 'RiwayatAngsuran');
+      XLSX.utils.book_append_sheet(wb, ws3, 'SimpananWajib');
+      XLSX.utils.book_append_sheet(wb, ws4, 'PiutangResort');
+      XLSX.writeFile(wb, 'KSP_MAM_editable.xlsx');
+    }
+    el('btnExportExcel').addEventListener('click', exportExcel);
+    // ===== CETAK REKAPAN BULAN =====
+    function buildRekapanData(ym, hk){
+      const db = loadDB();
+      const resorts = ['1','2','3','4','5'];
+      const result = [];
+      const paysMonth = paymentsOfMonth(ym);
+      // saldo piutang (current) per resort
+      const stat = resortStats();
+      resorts.forEach(r=>{
+        const drop = db.loans.filter(l=>String(l.resort)===r && l.tanggal?.slice(0,7)===ym)
+                              .reduce((a,b)=>a+(b.pokok||0),0);
+        const storting = paysMonth.filter(p=>String(p.resort)===r).reduce((a,b)=>a+(b.amount||0),0);
+        const avgDrop = drop/Math.max(1, hk);
+        const avgStorting = storting/Math.max(1, hk);
+        const saldo = (stat[r]?.piutang)||0;
+        result.push({resort:r, drop, storting, avgDrop, avgStorting, saldo});
+      });
+      const totals = result.reduce((a,b)=>({ 
+        drop: a.drop+b.drop, 
+        storting: a.storting+b.storting, 
+        avgDrop: a.avgDrop+b.avgDrop, 
+        avgStorting: a.avgStorting+b.avgStorting, 
+        saldo: a.saldo+b.saldo 
+      }), {drop:0,storting:0,avgDrop:0,avgStorting:0,saldo:0});
+      return {rows:result, totals};
+    }
+
+    function printRekapan(){
+      const ym = el('totBulan').value || todayStr().slice(0,7);
+      const hk = Number(el('totHariKerja').value||24);
+      const data = buildRekapanData(ym, hk);
+      const w = window.open('', '_blank');
+      const title = 'Rekapan Bulan '+ym;
+      const css = 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css';
+      const rowsHtml = data.rows.map(r=>`
+        <tr>
+          <td class="text-center">${r.resort}</td>
+          <td class="text-end">Rp${fmt.format(Math.round(r.drop))}</td>
+          <td class="text-end">Rp${fmt.format(Math.round(r.storting))}</td>
+          <td class="text-end">Rp${fmt.format(Math.round(r.avgDrop))}</td>
+          <td class="text-end">Rp${fmt.format(Math.round(r.avgStorting))}</td>
+          <td class="text-end">Rp${fmt.format(Math.round(r.saldo))}</td>
+        </tr>`).join('');
+      const tot = data.totals;
+      const totHtml = `
+        <tr class="table-secondary fw-bold">
+          <td>Total</td>
+          <td class="text-end">Rp${fmt.format(Math.round(tot.drop))}</td>
+          <td class="text-end">Rp${fmt.format(Math.round(tot.storting))}</td>
+          <td class="text-end">Rp${fmt.format(Math.round(tot.avgDrop))}</td>
+          <td class="text-end">Rp${fmt.format(Math.round(tot.avgStorting))}</td>
+          <td class="text-end">Rp${fmt.format(Math.round(tot.saldo))}</td>
+        </tr>`;
+      const html = `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="${css}">
+<title>${title}</title>
+<style>
+  body{padding:24px}
+  h1{font-size:1.25rem; margin-bottom:12px}
+  .table th, .table td{vertical-align:middle}
+  @media print{ .no-print{ display:none } }
+</style>
+</head>
+<body>
+  <div class="d-flex justify-content-between align-items-end mb-2">
+    <div>
+      <h1>${title}</h1>
+      <div class="text-muted">Hari Kerja: ${hk}</div>
+    </div>
+    <button class="btn btn-primary no-print" onclick="window.print()">Cetak</button>
+  </div>
+  <table class="table table-bordered table-striped">
+    <thead class="table-light">
+      <tr>
+        <th class="text-center" style="width:80px">Resort</th>
+        <th class="text-end">Total Drop Bulan</th>
+        <th class="text-end">Total Storting Bulan</th>
+        <th class="text-end">Rata-rata Drop / Hari Kerja</th>
+        <th class="text-end">Rata-rata Storting / Hari Kerja</th>
+        <th class="text-end">Saldo Piutang</th>
+      </tr>
+    </thead>
+    <tbody>${rowsHtml}${totHtml}</tbody>
+  </table>
+  <small class="text-muted">Sumber: Tab "Total & Ekspor" aplikasi — data tetap lokal.</small>
+</body>
+</html>`;
+      w.document.open(); w.document.write(html); w.document.close();
+      w.focus();
+    }
+
+    el('btnCetak').addEventListener('click', printRekapan);
+
+
+    // Backup / Restore / Reset
+    el('btnBackup').addEventListener('click', ()=>{
+      const blob = new Blob([localStorage.getItem(DBKEY)||'{}'], {type:'application/json;charset=utf-8'});
+      saveAs(blob, 'backup_ksp_mam.json');
+    });
+    el('restoreFile').addEventListener('change', (e)=>{
+      const file = e.target.files[0]; if(!file) return;
+      const fr = new FileReader();
+      fr.onload = ()=>{ try{ const obj = JSON.parse(fr.result); localStorage.setItem(DBKEY, JSON.stringify(obj)); alert('Restore sukses.'); refreshSummaries(); renderResort(); renderWajib(); renderTotals(); }catch{ alert('File tidak valid'); } };
+      fr.readAsText(file);
+    });
+    el('btnReset').addEventListener('click', ()=>{ if(confirm('Hapus semua data di perangkat ini?')){ localStorage.removeItem(DBKEY); refreshSummaries(); renderResort(); renderWajib(); renderTotals(); alert('Data direset.'); } });
+
+    // ===== SUMMARY HEADER =====
+    function refreshSummaries(){
+      
+      // pastikan snapshot target mingguan dibuat untuk minggu berjalan
+      try{ snapshotWeeklyTargets(todayStr()); }catch(e){ console.error('snapshotWeeklyTargets error', e); }
+const db = loadDB();
+      const anggota = new Set(db.loans.filter(l=>l.status==='Belum Lunas').map(l=>l.memberId)).size;
+      el('sumAnggota').textContent = anggota;
+      const ym = todayStr().slice(0,7);
+      const totalPinjaman = db.loans.filter(l=>l.tanggal?.slice(0,7)===ym).reduce((a,b)=>a+b.pokok,0);
+      el('sumPinjaman').textContent = rp(totalPinjaman);
+      const storting = paymentsByMonth(ym).reduce((a,b)=>a+b.amount,0);
+      el('sumStorting').textContent = rp(storting);
+      const targetAll = [1,2,3,4,5].reduce((a,r)=>a+targetByResortAsOf(r, todayStr()),0);
+      el('sumTargetMingguan').textContent = rp(targetAll);
+      const piutang = allActiveLoans().reduce((a,b)=>a+(b.outstanding||0),0);
+      el('sumPiutang').textContent = rp(piutang);
+      const wajib = loansByResort('all').reduce((a,b)=>a+(b.wajib2||0),0);
+      el('sumWajib').textContent = rp(wajib);
+    }
+
+    // ===== INIT =====
+    function init(){
+      el('pbTanggal').value = todayStr();
+      el('plTanggal').value = todayStr();
+      el('rkTanggal').value = todayStr();
+      el('agTanggal').value = todayStr();
+      el('totBulan').value = todayStr().slice(0,7);
+      updateHitung();
+      refreshSummaries();
+    }
+    document.addEventListener('DOMContentLoaded', init);
+  
+// ===== MENU 6: Rekap Kegiatan Harian =====
+const HKKEY = 'ksp_mam_hk_v1';
+
+function loadHK(){ try{ return JSON.parse(localStorage.getItem(HKKEY)||'[]'); }catch{return [];} }
+function saveHK(data){ localStorage.setItem(HKKEY, JSON.stringify(data)); renderHKTable(); updateHKDashboard(); }
+
+function calcKini(){
+  const lalu = Number(el('hkLalu').value||0);
+  const masuk = Number(el('hkMasuk').value||0);
+  const keluar = Number(el('hkKeluar').value||0);
+  const kini = lalu+masuk-keluar;
+  el('hkKini').value = kini;
+  el('hkPlusMinus').value = kini-lalu;
+}
+['hkLalu','hkMasuk','hkKeluar'].forEach(id=>document.getElementById(id).addEventListener('input', calcKini));
+
+function addHK(){
+  const rec = {
+    id: crypto.randomUUID(),
+    tanggal: el('hkTanggal').value||todayStr(),
+    resort: el('hkResort').value,
+    hkKe: Number(el('hkKe').value||1),
+    lalu: Number(el('hkLalu').value||0),
+    masuk: Number(el('hkMasuk').value||0),
+    keluar: Number(el('hkKeluar').value||0),
+    kini: Number(el('hkKini').value||0),
+    target: Number(el('hkTargetKini').value||0),
+    storting: Number(el('hkStortingKini').value||0),
+    drop: Number(el('hkDropKini').value||0)
+  };
+  const db = loadHK(); db.push(rec); saveHK(db);
+}
+el('btnTambahHK').addEventListener('click', ()=>{addHK();alert('Data disimpan');});
+
+function renderHKTable(){
+  const tbody = el('tblHK').querySelector('tbody');
+  tbody.innerHTML='';
+  const db = loadHK();
+  const filterR = el('filterResortHK').value;
+  const cari = el('searchTanggalHK').value.trim();
+  let rows = db;
+  if(filterR!=='all') rows = rows.filter(r=>String(r.resort)===String(filterR));
+  if(cari) rows = rows.filter(r=>r.tanggal.includes(cari));
+  rows.forEach(r=>{
+    const idx = r.target? ((r.storting/r.target)*100).toFixed(1)+'%' : '0%';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.tanggal}</td><td>${r.resort}</td><td>${r.hkKe}</td><td>${r.lalu}</td><td>${r.masuk}</td><td>${r.keluar}</td><td>${r.kini}</td><td>${rp(r.target)}</td><td>${rp(r.storting)}</td><td>${rp(r.drop)}</td><td>${idx}</td>
+    <td><button class="btn btn-sm btn-soft" data-id="${r.id}" data-act="edit"><i class="bi bi-pencil"></i></button>
+    <button class="btn btn-sm btn-outline-danger" data-id="${r.id}" data-act="del"><i class="bi bi-trash"></i></button></td>`;
+    tbody.appendChild(tr);
+  });
+  tbody.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const id=btn.dataset.id;const act=btn.dataset.act;
+      const db=loadHK();const idx=db.findIndex(x=>x.id===id);if(idx<0)return;
+      if(act==='del'){if(confirm('Hapus data ini?')){db.splice(idx,1);saveHK(db);}}
+      if(act==='edit'){
+        const r=db[idx];
+        el('hkTanggal').value=r.tanggal;el('hkResort').value=r.resort;el('hkKe').value=r.hkKe;
+        el('hkLalu').value=r.lalu;el('hkMasuk').value=r.masuk;el('hkKeluar').value=r.keluar;
+        el('hkKini').value=r.kini;el('hkTargetKini').value=r.target;el('hkStortingKini').value=r.storting;el('hkDropKini').value=r.drop;
+        db.splice(idx,1);saveHK(db);
+      }
+    });
+  });
+}
+el('btnRefreshHK').addEventListener('click', renderHKTable);
+['filterResortHK','searchTanggalHK'].forEach(id=>el(id).addEventListener('input',renderHKTable));
+
+
+function updateHKDashboard(){
+  const db = loadHK();
+  const totalHK = db.length;
+  const totalStorting = db.reduce((a,b)=>a+b.storting,0);
+  const totalTarget = db.reduce((a,b)=>a+b.target,0);
+  const totalDrop = db.reduce((a,b)=>a+b.drop,0);
+  const idx = totalTarget? ((totalStorting/totalTarget)*100).toFixed(1)+'%' : '0%';
+  const avgStorting = totalHK ? totalStorting/totalHK : 0;
+  const avgDrop = totalHK ? totalDrop/totalHK : 0;
+  el('dashTotalHK').textContent=totalHK;
+  el('dashStortingTotal').textContent=rp(totalStorting);
+  el('dashTargetTotal').textContent=rp(totalTarget);
+  el('dashIndeksTotal').textContent=idx;
+  el('dashAvgStorting').textContent=rp(avgStorting);
+  el('dashAvgDrop').textContent=rp(avgDrop);
+}
+
+function exportHK(){
+  const db = loadHK();
+  const ws = XLSX.utils.json_to_sheet(db);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'HKharian');
+  XLSX.writeFile(wb,'RekapHK.xlsx');
+}
+el('btnExportHK').addEventListener('click', exportHK);
+
+function printHK(){
+  const db = loadHK();
+  let rowsHtml = db.map(r=>`<tr><td>${r.tanggal}</td><td>${r.resort}</td><td>${r.hkKe}</td><td>${r.lalu}</td><td>${r.masuk}</td><td>${r.keluar}</td><td>${r.kini}</td><td>${rp(r.target)}</td><td>${rp(r.storting)}</td><td>${rp(r.drop)}</td></tr>`).join('');
+  const html = `<!DOCTYPE html><html><head><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"></head><body><h3>Rekap Kegiatan Harian</h3><table class="table table-bordered"><thead><tr><th>Tanggal</th><th>Resort</th><th>HK</th><th>Lalu</th><th>Masuk</th><th>Keluar</th><th>Kini</th><th>Target</th><th>Storting</th><th>Drop</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
+  const w=window.open('','_blank');w.document.write(html);w.document.close();w.focus();
+}
+el('btnPrintHK').addEventListener('click', printHK);
+
+// initialize
+document.addEventListener('DOMContentLoaded',()=>{el('hkTanggal').value=todayStr();renderHKTable();updateHKDashboard();});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
